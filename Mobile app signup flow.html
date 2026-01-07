@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup Flow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(to bottom right, #faf5ff, #eff6ff);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 28rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 0.25rem;
+            background: #f3f4f6;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(to right, #a855f7, #3b82f6);
+            transition: width 300ms;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 300ms;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .space-y-6 > * + * {
+            margin-top: 1.5rem;
+        }
+
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+
+        .space-y-3 > * + * {
+            margin-top: 0.75rem;
+        }
+
+        .space-y-2 > * + * {
+            margin-top: 0.5rem;
+        }
+
+        .py-8 {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-center {
+            justify-content: center;
+        }
+
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        .gap-3 {
+            gap: 0.75rem;
+        }
+
+        .icon-wrapper {
+            width: 5rem;
+            height: 5rem;
+            background: linear-gradient(to bottom right, #a855f7, #3b82f6);
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-wrapper svg {
+            width: 2.5rem;
+            height: 2.5rem;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #111827;
+            line-height: 1.3;
+        }
+
+        p {
+            color: #4b5563;
+            line-height: 1.6;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: opacity 150ms;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #a855f7, #3b82f6);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-back {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: none;
+            border: none;
+            color: #4b5563;
+            cursor: pointer;
+            padding: 0.5rem;
+            width: auto;
+            transition: color 150ms;
+        }
+
+        .btn-back:hover {
+            color: #111827;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            pointer-events: none;
+        }
+
+        .input-icon svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            transition: all 150ms;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+        }
+
+        input.error {
+            border-color: #ef4444;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-toggle:hover {
+            color: #4b5563;
+        }
+
+        .password-toggle svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .password-requirements {
+            background: #f9fafb;
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .requirement svg {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .requirement.met svg {
+            color: #10b981;
+        }
+
+        .requirement.met span {
+            color: #047857;
+        }
+
+        .requirement:not(.met) svg {
+            color: #9ca3af;
+        }
+
+        .requirement:not(.met) span {
+            color: #4b5563;
+        }
+
+        .interests-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .interest-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            background: white;
+            cursor: pointer;
+            transition: all 150ms;
+        }
+
+        .interest-btn:hover {
+            border-color: #d1d5db;
+        }
+
+        .interest-btn.selected {
+            border-color: #a855f7;
+            background: #faf5ff;
+        }
+
+        .interest-btn svg {
+            width: 1.5rem;
+            height: 1.5rem;
+            color: #4b5563;
+        }
+
+        .interest-btn.selected svg {
+            color: #a855f7;
+        }
+
+        .interest-btn span {
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .interest-btn.selected span {
+            color: #7c3aed;
+        }
+
+        .success-icon {
+            width: 5rem;
+            height: 5rem;
+            background: #dcfce7;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-icon svg {
+            width: 3rem;
+            height: 3rem;
+            color: #10b981;
+        }
+
+        .next-steps {
+            background: linear-gradient(to right, #faf5ff, #eff6ff);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+        }
+
+        .next-steps p {
+            color: #374151;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+        }
+
+        .next-steps ul {
+            list-style: none;
+        }
+
+        .next-steps li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #4b5563;
+            margin-top: 0.5rem;
+        }
+
+        .bullet {
+            width: 0.5rem;
+            height: 0.5rem;
+            background: #a855f7;
+            border-radius: 9999px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div id="progressBar" class="progress-bar hidden">
+                <div id="progressBarFill" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+            
+            <div class="content">
+                <!-- Step 0: Welcome -->
+                <div id="step0" class="step active">
+                    <div class="text-center space-y-6 py-8">
+                        <div class="flex justify-center">
+                            <div class="icon-wrapper">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                                    <path d="M5 3v4"/>
+                                    <path d="M19 17v4"/>
+                                    <path d="M3 5h4"/>
+                                    <path d="M17 19h4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <h1>Welcome!</h1>
+                            <p>Let's get you started. It'll only take a minute to create your account.</p>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="nextStep()">Get Started</button>
+                    </div>
+                </div>
+
+                <!-- Step 1: Personal Info -->
+                <div id="step1" class="step">
+                    <div class="space-y-6">
+                        <button class="btn-back" onclick="prevStep()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m15 18-6-6 6-6"/>
+                            </svg>
+                            Back
+                        </button>
+
+                        <div class="space-y-2">
+                            <h2>Tell us about yourself</h2>
+                            <p>We'll use this to personalize your experience</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="input-group">
+                                <label for="name">Full Name</label>
+                                <div class="input-wrapper">
+                                    <div class="input-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="12" cy="7" r="4"/>
+                                        </svg>
+                                    </div>
+                                    <input type="text" id="name" placeholder="John Doe" oninput="clearError('name')">
+                                </div>
+                                <div id="nameError" class="error-message hidden"></div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="email">Email Address</label>
+                                <div class="input-wrapper">
+                                    <div class="input-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect width="20" height="16" x="2" y="4" rx="2"/>
+                                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                                        </svg>
+                                    </div>
+                                    <input type="email" id="email" placeholder="john@example.com" oninput="clearError('email')">
+                                </div>
+                                <div id="emailError" class="error-message hidden"></div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="validatePersonalInfo()">Continue</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Password -->
+                <div id="step2" class="step">
+                    <div class="space-y-6">
+                        <button class="btn-back" onclick="prevStep()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m15 18-6-6 6-6"/>
+                            </svg>
+                            Back
+                        </button>
+
+                        <div class="space-y-2">
+                            <h2>Create a secure password</h2>
+                            <p>Keep your account safe and secure</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="input-group">
+                                <label for="password">Password</label>
+                                <div class="input-wrapper">
+                                    <div class="input-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                        </svg>
+                                    </div>
+                                    <input type="password" id="password" placeholder="Enter your password" oninput="handlePasswordInput()">
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility()">
+                                        <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="passwordRequirements" class="password-requirements hidden">
+                                <p style="color: #374151; margin-bottom: 0.5rem;">Password must contain:</p>
+                                <div class="space-y-2">
+                                    <div class="requirement" id="req-length">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                                        </svg>
+                                        <span>At least 8 characters</span>
+                                    </div>
+                                    <div class="requirement" id="req-uppercase">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                                        </svg>
+                                        <span>One uppercase letter</span>
+                                    </div>
+                                    <div class="requirement" id="req-lowercase">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                                        </svg>
+                                        <span>One lowercase letter</span>
+                                    </div>
+                                    <div class="requirement" id="req-number">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                                        </svg>
+                                        <span>One number</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="confirmPassword">Confirm Password</label>
+                                <div class="input-wrapper">
+                                    <div class="input-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                        </svg>
+                                    </div>
+                                    <input type="password" id="confirmPassword" placeholder="Confirm your password" oninput="clearError('password')">
+                                </div>
+                            </div>
+
+                            <div id="passwordError" class="error-message hidden"></div>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="validatePassword()">Continue</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Interests -->
+                <div id="step3" class="step">
+                    <div class="space-y-6">
+                        <button class="btn-back" onclick="prevStep()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m15 18-6-6 6-6"/>
+                            </svg>
+                            Back
+                        </button>
+
+                        <div class="space-y-2">
+                            <h2>What are you interested in?</h2>
+                            <p>Select your interests to personalize your experience</p>
+                        </div>
+
+                        <div class="interests-grid">
+                            <button class="interest-btn" data-interest="fitness" onclick="toggleInterest('fitness')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m6.5 6.5 11 11"/>
+                                    <path d="m21 21-1-1"/>
+                                    <path d="m3 3 1 1"/>
+                                    <path d="m18 22 4-4"/>
+                                    <path d="m2 6 4-4"/>
+                                    <path d="m3 10 7-7"/>
+                                    <path d="m14 21 7-7"/>
+                                </svg>
+                                <span>Fitness</span>
+                            </button>
+
+                            <button class="interest-btn" data-interest="gaming" onclick="toggleInterest('gaming')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="6" x2="10" y1="12" y2="12"/>
+                                    <line x1="8" x2="8" y1="10" y2="14"/>
+                                    <line x1="15" x2="15.01" y1="13" y2="13"/>
+                                    <line x1="18" x2="18.01" y1="11" y2="11"/>
+                                    <rect width="20" height="12" x="2" y="6" rx="2"/>
+                                </svg>
+                                <span>Gaming</span>
+                            </button>
+
+                            <button class="interest-btn" data-interest="music" onclick="toggleInterest('music')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 18V5l12-2v13"/>
+                                    <circle cx="6" cy="18" r="3"/>
+                                    <circle cx="18" cy="16" r="3"/>
+                                </svg>
+                                <span>Music</span>
+                            </button>
+
+                            <button class="interest-btn" data-interest="photography" onclick="toggleInterest('photography')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                                    <circle cx="12" cy="13" r="3"/>
+                                </svg>
+                                <span>Photography</span>
+                            </button>
+
+                            <button class="interest-btn" data-interest="reading" onclick="toggleInterest('reading')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                                </svg>
+                                <span>Reading</span>
+                            </button>
+
+                            <button class="interest-btn" data-interest="travel" onclick="toggleInterest('travel')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                                </svg>
+                                <span>Travel</span>
+                            </button>
+
+                            <button class="interest-btn" data-interest="food" onclick="toggleInterest('food')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                                    <line x1="6" x2="6" y1="2" y2="8"/>
+                                    <line x1="10" x2="10" y1="2" y2="8"/>
+                                    <line x1="14" x2="14" y1="2" y2="8"/>
+                                </svg>
+                                <span>Food & Drink</span>
+                            </button>
+
+                            <button class="interest-btn" data-interest="lifestyle" onclick="toggleInterest('lifestyle')">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                                </svg>
+                                <span>Lifestyle</span>
+                            </button>
+                        </div>
+
+                        <div id="interestsError" class="error-message hidden"></div>
+
+                        <button class="btn btn-primary" onclick="validateInterests()">Complete Signup</button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Success -->
+                <div id="step4" class="step">
+                    <div class="text-center space-y-6 py-8">
+                        <div class="flex justify-center">
+                            <div class="success-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                                    <path d="m9 12 2 2 4-4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <h1>Welcome, <span id="userName"></span>!</h1>
+                            <p>Your account has been created successfully. You're all set to start exploring!</p>
+                        </div>
+
+                        <div class="next-steps">
+                            <p>Next steps:</p>
+                            <ul>
+                                <li>
+                                    <div class="bullet"></div>
+                                    Complete your profile
+                                </li>
+                                <li>
+                                    <div class="bullet"></div>
+                                    Connect with friends
+                                </li>
+                                <li>
+                                    <div class="bullet"></div>
+                                    Explore personalized content
+                                </li>
+                            </ul>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="window.location.reload()">Get Started</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let currentStep = 0;
+        let userData = {
+            name: '',
+            email: '',
+            password: '',
+            interests: []
+        };
+
+        // Navigation functions
+        function nextStep() {
+            if (currentStep < 4) {
+                currentStep++;
+                updateUI();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            // Hide all steps
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+
+            // Show current step
+            document.getElementById('step' + currentStep).classList.add('active');
+
+            // Update progress bar
+            const progressBar = document.getElementById('progressBar');
+            const progressBarFill = document.getElementById('progressBarFill');
+            
+            if (currentStep > 0 && currentStep < 4) {
+                progressBar.classList.remove('hidden');
+                progressBarFill.style.width = (currentStep / 3 * 100) + '%';
+            } else {
+                progressBar.classList.add('hidden');
+            }
+        }
+
+        // Error handling
+        function clearError(field) {
+            const errorElement = document.getElementById(field + 'Error');
+            if (errorElement) {
+                errorElement.classList.add('hidden');
+                errorElement.textContent = '';
+            }
+            const inputElement = document.getElementById(field);
+            if (inputElement) {
+                inputElement.classList.remove('error');
+            }
+        }
+
+        function showError(field, message) {
+            const errorElement = document.getElementById(field + 'Error');
+            if (errorElement) {
+                errorElement.classList.remove('hidden');
+                errorElement.textContent = message;
+            }
+            const inputElement = document.getElementById(field);
+            if (inputElement) {
+                inputElement.classList.add('error');
+            }
+        }
+
+        // Step 1: Personal Info validation
+        function validatePersonalInfo() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            let hasError = false;
+
+            clearError('name');
+            clearError('email');
+
+            if (!name) {
+                showError('name', 'Please enter your name');
+                hasError = true;
+            }
+
+            if (!email) {
+                showError('email', 'Please enter your email');
+                hasError = true;
+            } else if (!isValidEmail(email)) {
+                showError('email', 'Please enter a valid email');
+                hasError = true;
+            }
+
+            if (!hasError) {
+                userData.name = name;
+                userData.email = email;
+                nextStep();
+            }
+        }
+
+        function isValidEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email);
+        }
+
+        // Step 2: Password validation
+        let passwordVisible = false;
+
+        function togglePasswordVisibility() {
+            passwordVisible = !passwordVisible;
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const eyeIcon = document.getElementById('eyeIcon');
+
+            if (passwordVisible) {
+                passwordInput.type = 'text';
+                confirmPasswordInput.type = 'text';
+                eyeIcon.innerHTML = '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>';
+            } else {
+                passwordInput.type = 'password';
+                confirmPasswordInput.type = 'password';
+                eyeIcon.innerHTML = '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
+            }
+        }
+
+        function handlePasswordInput() {
+            const password = document.getElementById('password').value;
+            const requirements = document.getElementById('passwordRequirements');
+            
+            if (password) {
+                requirements.classList.remove('hidden');
+                
+                // Check length
+                const lengthMet = password.length >= 8;
+                updateRequirement('req-length', lengthMet);
+                
+                // Check uppercase
+                const uppercaseMet = /[A-Z]/.test(password);
+                updateRequirement('req-uppercase', uppercaseMet);
+                
+                // Check lowercase
+                const lowercaseMet = /[a-z]/.test(password);
+                updateRequirement('req-lowercase', lowercaseMet);
+                
+                // Check number
+                const numberMet = /[0-9]/.test(password);
+                updateRequirement('req-number', numberMet);
+            } else {
+                requirements.classList.add('hidden');
+            }
+            
+            clearError('password');
+        }
+
+        function updateRequirement(id, met) {
+            const element = document.getElementById(id);
+            if (met) {
+                element.classList.add('met');
+                element.querySelector('svg').innerHTML = '<path d="M20 6 9 17l-5-5"/>';
+            } else {
+                element.classList.remove('met');
+                element.querySelector('svg').innerHTML = '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>';
+            }
+        }
+
+        function validatePassword() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            clearError('password');
+
+            if (!password) {
+                showError('password', 'Please enter a password');
+                return;
+            }
+
+            const lengthValid = password.length >= 8;
+            const uppercaseValid = /[A-Z]/.test(password);
+            const lowercaseValid = /[a-z]/.test(password);
+            const numberValid = /[0-9]/.test(password);
+
+            if (!lengthValid || !uppercaseValid || !lowercaseValid || !numberValid) {
+                showError('password', 'Please meet all password requirements');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('password', 'Passwords do not match');
+                return;
+            }
+
+            userData.password = password;
+            nextStep();
+        }
+
+        // Step 3: Interests
+        function toggleInterest(interest) {
+            const button = document.querySelector(`[data-interest="${interest}"]`);
+            
+            if (userData.interests.includes(interest)) {
+                userData.interests = userData.interests.filter(i => i !== interest);
+                button.classList.remove('selected');
+            } else {
+                userData.interests.push(interest);
+                button.classList.add('selected');
+            }
+            
+            clearError('interests');
+        }
+
+        function validateInterests() {
+            clearError('interests');
+            
+            if (userData.interests.length === 0) {
+                showError('interests', 'Please select at least one interest');
+                return;
+            }
+
+            // Update success step with user name
+            document.getElementById('userName').textContent = userData.name;
+            nextStep();
+        }
+    </script>
+</body>
+</html>
